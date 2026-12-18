@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>永恆秘境塔羅｜Blogger 嵌入工具 V4.0.1</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#120f1d;color:#f1e6d2;font:16px/1.7 system-ui,sans-serif}main{max-width:740px;margin:auto;padding:24px 16px 44px}h1{font-size:clamp(24px,5vw,34px);color:#f4d999;line-height:1.3;margin:8px 0}h2{font-size:20px;margin:0 0 10px;color:#f4d999}p{margin:8px 0 14px}section{border:1px solid #6e5950;background:#211a2c;border-radius:12px;padding:20px;margin:18px 0}label{display:block;font-weight:600;margin-bottom:6px}input,textarea{font:inherit;width:100%;background:#110e19;color:#fff4dd;border:1px solid #8b7760;padding:12px;border-radius:7px}textarea{font:13px/1.6 monospace;min-height:190px;resize:vertical}button,a.action{font:inherit;cursor:pointer;background:#d8bc7c;color:#241a10;font-weight:bold;border:0;border-radius:8px;padding:10px 15px;display:inline-block;text-decoration:none;margin:8px 4px 8px 0}button:disabled{opacity:.45;cursor:default}a{color:#f2d598}small{color:#d7c4aa;display:block}#status{min-height:1.7em}#preview{display:none;width:100%;height:85vh;min-height:480px;max-width:540px;margin:12px auto;border:1px solid #75634f;background:#120f1d;border-radius:8px}ol{padding-left:22px}code{overflow-wrap:anywhere}
+</style>
+</head>
+<body><main>
+<header><small>V4.0.1 · Blogger 部署工具</small><h1>永恆秘境塔羅</h1><p>把完整遊戲嵌入 Blogger 文章，保留五大世界、78 張卡牌、占卜流程與音效。</p></header>
+<section><h2>1. 先部署遊戲主程式</h2><ol><li>解壓縮修正版 <code>Eternal_Tarot_Phase10_Web.zip</code>。</li><li>將 <code>index.html</code> 和整個 <code>assets/</code> 資料夾一起上傳至可公開存取的 HTTPS 靜態網站，保持目錄結構。</li><li>確認正式遊戲網址可以直接開啟，再貼到下方。</li></ol><p>這個嵌入工具本身不是遊戲主程式，也尚未連接任何正式網站。</p><button id="local" type="button">預覽同資料夾的遊戲</button><small>本機預覽時，請在解壓縮的資料夾內開啟本工具；若單獨下載此工具，須先把它放在 index.html 旁邊。</small></section>
+<section><h2>2. 產生 Blogger 貼上碼</h2><form id="generator"><label for="url">正式遊戲 HTTPS 網址</label><input id="url" type="url" placeholder="https://你的網站/遊戲路徑/index.html" required autocomplete="url"><button type="submit">產生嵌入碼</button><button type="button" id="show" disabled>預覽正式遊戲</button></form><p id="status" role="status" aria-live="polite">請先填入實際部署後的網址。</p><label for="code">Blogger 文章 HTML 程式碼</label><textarea id="code" readonly placeholder="產生後，完整的 iframe 嵌入碼會顯示在這裡。"></textarea><button id="copy" type="button" disabled>複製全部嵌入碼</button><small>在 Blogger 新增或編輯文章，切換至 HTML 檢視後，貼上上方產生的程式碼，再使用預覽功能檢查遊戲。</small></section>
+<section><h2>3. 遊戲預覽</h2><p id="previewNote">請點選本機或正式遊戲預覽。若網站禁止 iframe 嵌入，需要調整網站設定或改用新分頁連結。</p><iframe id="preview" title="永恆秘境塔羅遊戲預覽" allow="autoplay; fullscreen" allowfullscreen></iframe><a id="direct" hidden target="_blank" rel="noopener noreferrer">在新分頁開啟遊戲</a><small>手機音樂可能需玩家先點擊遊戲畫面。</small></section>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let gameURL='';
+const escapeHTML=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function template(url){const safe=escapeHTML(url);return '<div style="max-width:540px;margin:0 auto;">\n  <iframe src="'+safe+'" title="永恆秘境塔羅" style="display:block;width:100%;height:85vh;min-height:480px;border:0;" allow="autoplay; fullscreen" allowfullscreen></iframe>\n  <p style="text-align:center;margin:12px 0;">\n    <a href="'+safe+'" target="_blank" rel="noopener noreferrer">全螢幕開啟遊戲</a>\n  </p>\n</div>';}
+function preview(url,local){$('preview').src=url;$('preview').style.display='block';$('direct').href=url;$('direct').hidden=false;$('previewNote').textContent=local?'正在載入同資料夾的 index.html；若無畫面，請確認部署包已完整解壓縮。':'正在載入正式遊戲網址。如無畫面，請確認網址及網站的 iframe 嵌入設定。';$('preview').scrollIntoView({behavior:'smooth',block:'start'});}
+$('generator').addEventListener('submit',e=>{e.preventDefault();try{const u=new URL($('url').value.trim());if(u.protocol!=='https:'||u.username||u.password||u.hostname.endsWith('.example')||u.hostname==='example.com')throw Error();gameURL=u.href;$('code').value=template(gameURL);$('copy').disabled=false;$('show').disabled=false;$('status').textContent='嵌入碼已產生。請先預覽，再複製至 Blogger。';}catch{gameURL='';$('code').value='';$('copy').disabled=true;$('show').disabled=true;$('status').textContent='請輸入實際可公開存取的 HTTPS 遊戲網址。';}});
+$('url').addEventListener('input',()=>{gameURL='';$('code').value='';$('copy').disabled=true;$('show').disabled=true;$('status').textContent='網址已變更，請重新產生嵌入碼。';});
+$('show').onclick=()=>{if(gameURL)preview(gameURL,false)};
+$('local').onclick=()=>preview('./index.html',true);
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('code').value);$('status').textContent='已複製嵌入碼。';}catch{$('code').focus();$('code').select();$('status').textContent='已選取全部嵌入碼，請按 Ctrl+C（Mac：Command+C）或手動複製。';}};
+</script>
+</body>
+</html>
